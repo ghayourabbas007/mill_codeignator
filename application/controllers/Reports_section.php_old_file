@@ -1,0 +1,68 @@
+<?php
+defined('BASEPATH') OR exit('No direct script access allowed');
+
+class Reports_section extends CI_Controller {
+    
+    function __construct() {
+        parent::__construct();
+        $this->load->model('employee_salary_model', 'employee_salary');
+        $this->load->library('employee_salary_libs');
+        
+        check_login_session($this);  /// common_function helper
+    }
+	
+    public function index()
+    {
+        die('You are not allowed to access this page directly!');
+    }
+    
+    function add() {
+        $data = array();
+        $data['title'] = 'Add Employee Salaries';
+        $data['header_files'] = '';
+        $data['employee_list_rows'] = $this->employee_salary_libs->employee_list_rows($_POST);
+        $search_btn = $this->input->post('search_btn', TRUE);
+        
+        if( isset($search_btn)  && !empty($search_btn) ) {
+            $desingation_id = $this->input->post('desingation_id', TRUE);
+            $salary_month = $this->input->post('salary_month', TRUE);
+            $data['paid_date'] = $this->input->post('paid_date', TRUE);
+        } else {
+            $desingation_id = '';
+            $salary_month = '';
+            $data['paid_date'] = date('m/d/Y');
+        }        
+        
+        $data['design_options'] = $this->common_model->options_list('emp_designation', 'id', 'designation_title', 'ASC', $desingation_id);
+        $data['moth_options'] = month_list( $salary_month );
+        $data['footer_js_files'] = '<script src="'.SITE_LINK.'assets/js/calc_emp_salary.js"></script>';
+        detail_page_view('employee_salaries_add', $data, $this);
+    }
+    
+    function customer_khata() {
+        $data = array();
+        $data['title'] = 'Customer Khata';
+        $data['header_files'] = '';
+        $data['customer_lists'] = $this->employee_salary_libs->customer_khata_rows_list($_POST);
+        $data['customer_no'] = $this->input->post('customer_no', TRUE);
+        $data['customer_name'] = $this->input->post('customer_name', TRUE);
+        $data['contact_no'] = $this->input->post('contact_no', TRUE);
+        $data['email_addres'] = $this->input->post('email_addres', TRUE);
+         
+        detail_page_view('customer_khata_view', $data, $this);
+    }
+    
+    function customer_order_list($c_id) {
+        $data = array();
+        $data['title'] = 'Cutomer Orders Detail';
+        $data['header_files'] = '';
+        $data['s_voucher_lists'] = $this->employee_salary_libs->accountSlaesVoucherLists($_POST, $c_id);
+        $data['row'] = $this->common_model->select_table_row('admin_user', 'id', $_SESSION['user_id']);
+        $data['order_no'] = $this->input->post('order_no', TRUE);
+        $data['customer_name'] = $this->common_model->select_table_field('customers', 'full_name', $c_id);
+        $data['date_from'] = $this->input->post('date_from', TRUE);
+        $data['date_to'] = $this->input->post('date_to', TRUE);
+         
+        detail_page_view('customer_orders_detail_view', $data, $this);
+    }
+}

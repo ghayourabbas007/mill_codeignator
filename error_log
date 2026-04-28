@@ -1,0 +1,1 @@
+[24-Jan-2018 14:10:38 UTC] PHP Fatal error:  Call to undefined method Pur_wheat_model::pv_total_price() in /home/maqsoodullah/public_html/bizbuysell.pk/fms/application/controllers/Purchase_wheat.php on line 88
